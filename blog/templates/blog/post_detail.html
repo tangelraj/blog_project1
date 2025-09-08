@@ -1,0 +1,36 @@
+{% extends 'blog/base.html' %}
+{% block content %}
+<h2>{{ post.title }}</h2>
+<p>by {{ post.author.username }} | {{ post.created_at }}</p>
+{% if post.image %}
+<img src="{{ post.image.url }}" class="img-fluid mb-3">
+{% endif %}
+<p>{{ post.content }}</p>
+
+{% if user == post.author %}
+<a href="{% url 'post_edit' post.slug %}" class="btn btn-warning">Edit</a>
+<a href="{% url 'post_delete' post.slug %}" class="btn btn-danger">Delete</a>
+{% endif %}
+
+<hr>
+<h4>Comments</h4>
+{% for comment in post.comments.all %}
+<p><strong>{{ comment.user.username }}</strong>: {{ comment.text }} 
+{% if comment.user == user %}
+<a href="{% url 'delete_comment' comment.pk %}" class="btn btn-sm btn-danger">Delete</a>
+{% endif %}
+</p>
+{% empty %}
+<p>No comments yet.</p>
+{% endfor %}
+
+{% if user.is_authenticated %}
+<form method="post" action="{% url 'add_comment' post.slug %}">
+    {% csrf_token %}
+    {{ comment_form.as_p }}
+    <button class="btn btn-primary">Add Comment</button>
+</form>
+{% else %}
+<p><a href="{% url 'login' %}">Login</a> to comment.</p>
+{% endif %}
+{% endblock %}
